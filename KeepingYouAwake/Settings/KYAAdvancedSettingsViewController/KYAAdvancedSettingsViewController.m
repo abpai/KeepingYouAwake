@@ -8,6 +8,7 @@
 
 #import "KYAAdvancedSettingsViewController.h"
 #import <KYACommon/KYACommon.h>
+#import <KYADeviceInfo/KYADeviceInfo.h>
 #import "KYALocalizedStrings.h"
 #import "KYAUserDefaultsSetting.h"
 #import "KYABatteryCapacityThreshold.h"
@@ -52,6 +53,10 @@
     
     [settings addObject:[[KYAUserDefaultsSetting alloc] initWithTitle:KYA_L10N_QUIT_ON_TIMER_EXPIRATION key:KYAUserDefaultsKeyIsQuitOnTimerExpirationEnabled]];
     [settings addObject:[[KYAUserDefaultsSetting alloc] initWithTitle:KYA_L10N_ALLOW_DISPLAY_SLEEP key:KYAUserDefaultsKeyAllowDisplaySleep]];
+    if(KYADevice.currentDevice.batteryMonitor.hasBattery)
+    {
+        [settings addObject:[[KYAUserDefaultsSetting alloc] initWithTitle:KYA_L10N_KEEP_AWAKE_WITH_LID_CLOSED key:KYAUserDefaultsKeyKeepAwakeWithLidClosed]];
+    }
     [settings addObject:[[KYAUserDefaultsSetting alloc] initWithTitle:KYA_L10N_ACTIVATE_ON_EXTERNAL_DISPLAY key:KYAUserDefaultsKeyActivateOnExternalDisplayConnectedEnabled]];
     [settings addObject:[[KYAUserDefaultsSetting alloc] initWithTitle:KYA_L10N_DEACTIVATE_ON_USER_SWITCH key:KYAUserDefaultsKeyDeactivateOnUserSwitchEnabled]];
     

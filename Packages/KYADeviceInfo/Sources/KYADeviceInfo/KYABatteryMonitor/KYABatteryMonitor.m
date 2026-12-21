@@ -92,20 +92,22 @@ static void KYABatteryMonitorChangeHandler(void *context);
 - (nullable NSDictionary *)powerSourceInfos
 {
     Auto blob = IOPSCopyPowerSourcesInfo();
-    Auto sourcesList = IOPSCopyPowerSourcesList(blob);
-    CFRelease(blob);
-    
-    if(CFArrayGetCount(sourcesList) == 0) {
-        CFRelease(sourcesList);
-        return nil;
+    if(!blob) { return nil; }
+
+    // The descriptions are borrowed from the snapshot. Keep it alive throughout lookup.
+    NSArray *sources = CFBridgingRelease(IOPSCopyPowerSourcesList(blob));
+    NSDictionary *battery = nil;
+    for(id source in sources)
+    {
+        NSDictionary *info = (__bridge NSDictionary *)IOPSGetPowerSourceDescription(blob, (__bridge CFTypeRef)source);
+        if([info[@kIOPSTypeKey] isEqualToString:@kIOPSInternalBatteryType])
+        {
+            battery = info;
+            break;
+        }
     }
-    
-    Auto powerSource = IOPSGetPowerSourceDescription(blob, CFArrayGetValueAtIndex(sourcesList, 0));
-    CFRetain(powerSource);
-    CFRelease(sourcesList);
-    
-    CFAutorelease(powerSource);
-    return (__bridge NSDictionary *)powerSource;
+    CFRelease(blob);
+    return battery;
 }
 
 #pragma mark - Capacity Change Handler

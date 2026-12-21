@@ -7,6 +7,7 @@
 //
 
 #import "KYAAppController.h"
+#import "KYALidSession.h"
 #import <KYACommon/KYACommon.h>
 #import "KYALocalizedStrings.h"
 #import "KYAMainMenu.h"
@@ -20,6 +21,7 @@
 
 @interface KYAAppController () <KYAStatusItemControllerDataSource, KYAStatusItemControllerDelegate, KYAActivationDurationsMenuControllerDelegate, KYASleepWakeTimerDelegate>
 @property (nonatomic, readwrite) KYASleepWakeTimer *sleepWakeTimer;
+@property (nonatomic, nullable) KYALidSession *lidSession;
 @property (nonatomic, readwrite) KYAStatusItemController *statusItemController;
 @property (nonatomic) KYAActivationDurationsMenuController *menuController;
 
@@ -60,6 +62,8 @@
                    selector:@selector(batteryCapacityThresholdDidChange:)
                        name:kKYABatteryCapacityThresholdDidChangeNotification
                      object:nil];
+        [center addObserver:self selector:@selector(defaultsChanged:)
+                       name:NSUserDefaultsDidChangeNotification object:NSUserDefaults.standardUserDefaults];
         
         [self registerForWorkspaceSessionNotifications];
     }
@@ -117,6 +121,39 @@
     [self activateTimerWithTimeInterval:self.defaultTimeInterval];
 }
 
+// Only the cup and duration menu may request the privileged setting.
+- (void)activateManuallyForInterval:(NSTimeInterval)interval
+{
+    if(interval < 0 || !isfinite(interval)) { return; }
+    if(![NSUserDefaults.standardUserDefaults kya_shouldKeepAwakeWithLidClosed])
+    {
+        [self activateTimerWithTimeInterval:interval];
+        return;
+    }
+
+    AutoWeak weakSelf = self;
+    self.lidSession = [KYALidSession new];
+    [self.lidSession startWhenReady:^{
+        [weakSelf activateTimerWithTimeInterval:interval];
+    } failure:^(NSString *reason) {
+        [weakSelf terminateTimer];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            Auto alert = [NSAlert new];
+            alert.messageText = NSLocalizedString(@"Closed-lid mode is off", nil);
+            alert.informativeText = reason;
+            [alert runModal];
+        });
+    }];
+}
+
+- (void)defaultsChanged:(NSNotification *)notification
+{
+    if(self.lidSession && ![NSUserDefaults.standardUserDefaults kya_shouldKeepAwakeWithLidClosed])
+    {
+        [self terminateTimer];
+    }
+}
+
 - (void)activateTimerWithTimeInterval:(NSTimeInterval)timeInterval
 {
     // Do not allow negative time intervals
@@ -127,7 +164,9 @@
 
     Auto defaults = NSUserDefaults.standardUserDefaults;
     
+    AutoWeak weakSelf = self;
     Auto timerCompletion = ^(BOOL cancelled) {
+        if(!cancelled) { weakSelf.lidSession = nil; }
         // Post deactivation notification
         Auto notification = [[KYAActivationUserNotification alloc] initWithFireDate:nil activating:NO];
         [KYAUserNotificationCenter.sharedCenter postNotification:notification];
@@ -138,7 +177,9 @@
             [NSApplication.sharedApplication terminate:nil];
         }
     };
-    [self.sleepWakeTimer scheduleWithTimeInterval:timeInterval completion:timerCompletion];
+    [self.sleepWakeTimer scheduleWithTimeInterval:timeInterval
+                               allowDisplaySleep:self.lidSession != nil || [defaults kya_shouldAllowDisplaySleep]
+                                      completion:timerCompletion];
 
     // Post activation notification
     Auto fireDate = self.sleepWakeTimer.fireDate;
@@ -148,6 +189,7 @@
 
 - (void)terminateTimer
 {
+    self.lidSession = nil;
     [self disableBatteryOverride];
 
     if([self.sleepWakeTimer isScheduled])
@@ -314,9 +356,9 @@
 - (void)workspaceSessionDidResignActive:(NSNotification *)notification
 {
     Auto defaults = NSUserDefaults.standardUserDefaults;
-    if([defaults kya_isDeactivateOnUserSwitchEnabled] && [self.sleepWakeTimer isScheduled])
+    if([defaults kya_isDeactivateOnUserSwitchEnabled] && (self.lidSession || [self.sleepWakeTimer isScheduled]))
     {
-        self.workspaceScheduledTimeInterval = self.sleepWakeTimer.scheduledTimeInterval;
+        self.workspaceScheduledTimeInterval = self.lidSession ? -1 : self.sleepWakeTimer.scheduledTimeInterval;
         [self terminateTimer];
     }
 }
@@ -345,7 +387,8 @@
     
     [eventHandler registerActionNamed:@"toggle" block:^(KYAEvent *event) {
         Auto strongSelf = weakSelf;
-        [strongSelf statusItemControllerShouldPerformPrimaryAction:strongSelf.statusItemController];
+        if(strongSelf.lidSession || strongSelf.sleepWakeTimer.isScheduled) { [strongSelf terminateTimer]; }
+        else { [strongSelf activateTimer]; }
     }];
 }
 
@@ -391,6 +434,7 @@
 
 - (void)applicationDidChangeScreenParameters:(NSNotification *)notification
 {
+    if(self.lidSession) { return; }
     if([NSUserDefaults.standardUserDefaults kya_isActivateOnExternalDisplayConnectedEnabled] == NO)
     {
         return;
@@ -428,13 +472,13 @@
 
 - (void)statusItemControllerShouldPerformPrimaryAction:(KYAStatusItemController *)controller
 {
-    if([self.sleepWakeTimer isScheduled])
+    if(self.lidSession || [self.sleepWakeTimer isScheduled])
     {
         [self terminateTimer];
     }
     else
     {
-        [self activateTimer];
+        [self activateManuallyForInterval:self.defaultTimeInterval];
     }
 }
 
@@ -454,12 +498,19 @@
 
 - (void)activationDurationsMenuController:(KYAActivationDurationsMenuController *)controller didSelectActivationDuration:(KYAActivationDuration *)activationDuration
 {
+    // Changing duration on an active lid session should not cycle the system setting.
+    if(self.lidSession && self.sleepWakeTimer.isScheduled && activationDuration.seconds >= 0)
+    {
+        [self.sleepWakeTimer invalidate];
+        [self activateTimerWithTimeInterval:activationDuration.seconds];
+        return;
+    }
     [self terminateTimer];
 
     AutoWeak weakSelf = self;
     dispatch_async(dispatch_get_main_queue(), ^{
         NSTimeInterval seconds = activationDuration.seconds;
-        [weakSelf activateTimerWithTimeInterval:seconds];
+        [weakSelf activateManuallyForInterval:seconds];
     });
 }
 

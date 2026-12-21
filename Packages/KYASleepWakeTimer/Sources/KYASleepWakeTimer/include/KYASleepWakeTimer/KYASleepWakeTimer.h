@@ -43,8 +43,10 @@ typedef void (^KYASleepWakeTimerCompletionBlock)(BOOL cancelled);
 /// If you pass 0 seconds, the task will be scheduled without a fireDate.
 /// After invocation, the fireDate property is set.
 /// @param timeInterval A time interval in seconds
+/// @param allowDisplaySleep Leave the display’s idle sleep policy alone.
 /// @param completion An optional completion block
 - (void)scheduleWithTimeInterval:(NSTimeInterval)timeInterval
+               allowDisplaySleep:(BOOL)allowDisplaySleep
                       completion:(nullable KYASleepWakeTimerCompletionBlock)completion;
 
 /// Invalidates the timer, cancels the Caffeinate Task and resets

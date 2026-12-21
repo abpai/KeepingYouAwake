@@ -1376,6 +1376,9 @@
         }
       }
     },
+    "Keep Awake With Lid Closed" : {
+      "comment" : "Keep Awake With Lid Closed"
+    },
     "OK" : {
       "comment" : "OK",
       "localizations" : {

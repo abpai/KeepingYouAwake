@@ -1,42 +1,38 @@
-# KeepingYouAwake
+# KeepingYouAwake Lid
 
-KeepingYouAwake is a small menu bar utility for macOS *(Version 10.13 and newer)* that can prevent your Mac from entering sleep mode for a predefined duration or as long as it is activated.
+A personal fork of [KeepingYouAwake](https://github.com/newmarcel/KeepingYouAwake) for running local jobs with a MacBook closed. The existing coffee cup and durations stay the same. **Keep Awake With Lid Closed** is off by default.
 
-https://keepingyouawake.app/
+## Setup
 
-## Installation
+1. With Xcode installed, run `./Lid/build.sh` from the repository root. This builds a sandboxed Mac app and its helper for the current architecture. The fork has its own settings and no upstream updater.
+2. Quit any other closed-lid utilities. Open `build/Lid/Install.command` and approve the administrator prompt. This installs a system launch daemon for this user and the exact locally signed app build. Repeat after rebuilding.
+3. Open `build/Lid/KeepingYouAwake Lid.app`. Right-click the cup and select **Settings → Advanced → Keep Awake With Lid Closed**. Click the cup or pick a duration, including **Indefinitely**. Wait for the active icon before closing the lid.
 
-**[Download the latest version here.](https://github.com/newmarcel/KeepingYouAwake/releases/latest)**
+Only manual sessions request closed-lid operation. Automatic activation and the fork’s `keepingyouawake-lid` URL scheme use ordinary idle-sleep prevention. Closed-lid sessions allow the display to sleep even while open. The app does not unlock the Mac or answer permission prompts.
 
-or install it via [cask](http://caskroom.github.io/): `brew install --cask keepingyouawake`.
+## How it stops
 
-<img src="./Extras/Screenshot@2x.jpg" width="500" />
+The helper changes the system-wide `pmset disablesleep` setting only if sleep is currently enabled and verifies the result in IOKit. Avoid running another utility that changes this setting at the same time. The app checks battery and temperature on activation and every 10 seconds. It ends the session at critical thermal pressure, unavailable battery capacity, or 10% charge or less while not charging. A higher enabled battery cutoff takes precedence.
 
-## How does it work?
+Clicking the cup again, disabling the option, quitting, or reaching the deadline releases the hold. The helper also restores normal sleep on disconnect, after 30 seconds without renewal, or on restart if it finds its recovery marker. Normal macOS sleep rules apply, including when docked.
 
-The app is a small wrapper around Apple's `caffeinate` command line utility. All current versions of macOS ship with this tool by default. You can read the manual page [here](https://web.archive.org/web/20140604153141/https://developer.apple.com/library/mac/documentation/Darwin/Reference/ManPages/man8/caffeinate.8.html).
+**Test before relying on it.** Use a [hard, ventilated surface](https://support.apple.com/en-us/102336). Never put an awake MacBook in a bag. With no external display, check a timestamped job continues with the lid shut on both AC and battery. Verify the screen goes dark, locking works as expected and the Mac sleeps again after a short timer. Force-quit the fork during a separate session and confirm `pmset -g` returns to `SleepDisabled 0` and `pmset -g log` shows actual sleep.
 
-### Does it work on a MacBook with a closed lid?
+To remove the helper, turn off the cup, quit the fork and run `./build/Lid/Install.command --uninstall`. If the helper cannot restore sleep, stop all lid utilities and check `pmset -g`. If the fork left sleep disabled, restore it with `sudo pmset -a disablesleep 0`.
 
-No. Because of _(sensible)_ macOS limitations and out of thermal considerations, KeepingYouAwake will only prevent sleep on desktop Macs and portable Macs with an open lid.
+## Tests
 
-## Is this dangerous?
+Run the **KeepingYouAwake** test plan in Xcode. To exercise helper recovery using anonymous XPC and a simulated power setting, run as your normal user:
 
-This utility will not harm your Mac because it is based on an official command line tool by Apple. **BUT** I cannot guarantee anything, so use this tool **AT YOUR OWN RISK**.
+```sh
+mkdir -p build
+xcrun clang -fobjc-arc -fblocks -O2 Lid/LeaseTests.m -framework Foundation -o build/lease-tests
+build/lease-tests "$PWD/build/test-marker"
+```
 
 ## Inspired by Caffeine
 
 *KeepingYouAwake* is inspired by *[Caffeine](https://web.archive.org/web/20240625031548/https://www.lightheadsw.com/caffeine/)* from *Lighthead Software*. I used it for many years, but sadly it hasn't been updated in a while. Eventually in 2014 I decided to build a replacement for myself that was optimized for macOS Yosemite and used the [`caffeinate`](https://web.archive.org/web/20140604153141/https://developer.apple.com/library/mac/documentation/Darwin/Reference/ManPages/man8/caffeinate.8.html) command line tool under the hood.
-
-## Still using old macOS versions?
-
-- [Version 1.6.8](https://github.com/newmarcel/KeepingYouAwake/releases/tag/1.6.8) is the last release that supports macOS Big Sur and older (11.0, 10.15, 10.14, 10.13)
-- [Version 1.6.2](https://github.com/newmarcel/KeepingYouAwake/releases/tag/1.6.2) is the last release that supports macOS Sierra (10.12)
-- [Version 1.5.2](https://github.com/newmarcel/KeepingYouAwake/releases/tag/1.5.2) is the last release that supports macOS Yosemite (10.10) and El Capitan (10.11)
-
-## Contribution Guidelines
-
-If you plan to contribute to the project, I recommend taking a look at the [Contribution Guidelines](./CONTRIBUTING.md). These should cover common questions and will be updated over time.
 
 ## License
 

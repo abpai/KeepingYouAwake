@@ -37,6 +37,7 @@
 		DA637B3F19F14693004C8838 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = DA637B3E19F14693004C8838 /* main.m */; };
 		DA637B4219F14693004C8838 /* KYAAppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = DA637B4119F14693004C8838 /* KYAAppDelegate.m */; };
 		DA637B5E19F146B6004C8838 /* KYAAppController.m in Sources */ = {isa = PBXBuildFile; fileRef = DA637B5D19F146B6004C8838 /* KYAAppController.m */; };
+		AB637B5E19F146B6004C8838 /* KYALidSession.m in Sources */ = {isa = PBXBuildFile; fileRef = AB637B5D19F146B6004C8838 /* KYALidSession.m */; };
 		DA658E7721CE907D0049F4C1 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = DA658E7621CE907D0049F4C1 /* main.m */; };
 		DA658E7D21CE90F30049F4C1 /* MainMenu.xib in Resources */ = {isa = PBXBuildFile; fileRef = DA658E7C21CE90F30049F4C1 /* MainMenu.xib */; };
 		DA658E8021CE91540049F4C1 /* KYAAppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = DA658E7F21CE91540049F4C1 /* KYAAppDelegate.m */; };
@@ -80,6 +81,7 @@
 		DAD3CF69271186720006CA14 /* KYAAdvancedSettingsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = DAB128681C2453F600831045 /* KYAAdvancedSettingsViewController.m */; };
 		DAD3CF6A271186720006CA14 /* KYAAboutSettingsViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = DAB1286B1C24540200831045 /* KYAAboutSettingsViewController.m */; };
 		DAD3CF6B271186720006CA14 /* KYAAppController.m in Sources */ = {isa = PBXBuildFile; fileRef = DA637B5D19F146B6004C8838 /* KYAAppController.m */; };
+		ABD3CF6B271186720006CA14 /* KYALidSession.m in Sources */ = {isa = PBXBuildFile; fileRef = AB637B5D19F146B6004C8838 /* KYALidSession.m */; };
 		DAD3CF6C271186720006CA14 /* KYASettingsContentViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = DA2CCD5E26F8754C00568BDD /* KYASettingsContentViewController.m */; };
 		DAD3CF6D271186720006CA14 /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = DA637B3E19F14693004C8838 /* main.m */; };
 		DAD3CF73271186720006CA14 /* KYAAdvancedSettingsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = DA4835F226F8CF100073A062 /* KYAAdvancedSettingsViewController.xib */; };
@@ -101,7 +103,6 @@
 		DAD9834C26F8BB0500234FB8 /* KYAUpdateSettingsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = DAD9834E26F8BB0500234FB8 /* KYAUpdateSettingsViewController.xib */; };
 		DAD9838A26F9037900234FB8 /* KYADurationSettingsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = DAD9838C26F9037900234FB8 /* KYADurationSettingsViewController.xib */; };
 		DAD983A726F9C46600234FB8 /* KYAAddDurationViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = DAD983A926F9C46600234FB8 /* KYAAddDurationViewController.xib */; };
-		DAEF160C277C67D800EA9478 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = DAEF160B277C67D800EA9478 /* Sparkle */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -199,7 +200,9 @@
 		DA637B4019F14693004C8838 /* KYAAppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = KYAAppDelegate.h; sourceTree = "<group>"; };
 		DA637B4119F14693004C8838 /* KYAAppDelegate.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = KYAAppDelegate.m; sourceTree = "<group>"; };
 		DA637B5C19F146B6004C8838 /* KYAAppController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = KYAAppController.h; sourceTree = "<group>"; };
+		AB637B5C19F146B6004C8838 /* KYALidSession.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = KYALidSession.h; sourceTree = "<group>"; };
 		DA637B5D19F146B6004C8838 /* KYAAppController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = KYAAppController.m; sourceTree = "<group>"; };
+		AB637B5D19F146B6004C8838 /* KYALidSession.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = KYALidSession.m; sourceTree = "<group>"; };
 		DA658E6B21CE907B0049F4C1 /* KeepingYouAwake Launcher.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "KeepingYouAwake Launcher.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		DA658E7521CE907D0049F4C1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		DA658E7621CE907D0049F4C1 /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
@@ -276,7 +279,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				DA52096C27C6C9BD00ECFDA6 /* KYAApplicationSupport in Frameworks */,
-				DAEF160C277C67D800EA9478 /* Sparkle in Frameworks */,
 				DA51CA672BB75A0B0013175E /* KYACommon in Frameworks */,
 				DACF2FC927C2657C00856FEC /* KYAUserNotifications in Frameworks */,
 				DA25063227C248710052CCD8 /* KYADeviceInfo in Frameworks */,
@@ -495,7 +497,9 @@
 				DA637B4019F14693004C8838 /* KYAAppDelegate.h */,
 				DA637B4119F14693004C8838 /* KYAAppDelegate.m */,
 				DA637B5C19F146B6004C8838 /* KYAAppController.h */,
+				AB637B5C19F146B6004C8838 /* KYALidSession.h */,
 				DA637B5D19F146B6004C8838 /* KYAAppController.m */,
+				AB637B5D19F146B6004C8838 /* KYALidSession.m */,
 			);
 			path = KYAAppController;
 			sourceTree = "<group>";
@@ -596,7 +600,6 @@
 			);
 			name = "KeepingYouAwake (Direct)";
 			packageProductDependencies = (
-				DAEF160B277C67D800EA9478 /* Sparkle */,
 				DA25063127C248710052CCD8 /* KYADeviceInfo */,
 				DACF2FC827C2657C00856FEC /* KYAUserNotifications */,
 				DACF2FCA27C271B600856FEC /* KYAApplicationEvents */,
@@ -674,7 +677,6 @@
 			);
 			mainGroup = DA637B3019F14693004C8838;
 			packageReferences = (
-				DAEF160A277C67D800EA9478 /* XCRemoteSwiftPackageReference "Sparkle" */,
 			);
 			productRefGroup = DA637B3A19F14693004C8838 /* Products */;
 			projectDirPath = "";
@@ -765,6 +767,7 @@
 				DAB1286C1C24540200831045 /* KYAAboutSettingsViewController.m in Sources */,
 				DA898C732A3EEE8D0005A48A /* KYASettingsWindow.m in Sources */,
 				DA637B5E19F146B6004C8838 /* KYAAppController.m in Sources */,
+				AB637B5E19F146B6004C8838 /* KYALidSession.m in Sources */,
 				DA4950FB27C97EF2008D1747 /* KYABatterySettingsViewController.m in Sources */,
 				DA2CCD5F26F8754C00568BDD /* KYASettingsContentViewController.m in Sources */,
 				DA637B3F19F14693004C8838 /* main.m in Sources */,
@@ -802,6 +805,7 @@
 				DAD3CF6A271186720006CA14 /* KYAAboutSettingsViewController.m in Sources */,
 				DA898C742A3EEE8D0005A48A /* KYASettingsWindow.m in Sources */,
 				DAD3CF6B271186720006CA14 /* KYAAppController.m in Sources */,
+				ABD3CF6B271186720006CA14 /* KYALidSession.m in Sources */,
 				DA4950FC27C97EF2008D1747 /* KYABatterySettingsViewController.m in Sources */,
 				DAD3CF6C271186720006CA14 /* KYASettingsContentViewController.m in Sources */,
 				DAD3CF6D271186720006CA14 /* main.m in Sources */,
@@ -1095,7 +1099,7 @@
 				);
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
-				PRODUCT_BUNDLE_IDENTIFIER = "info.marcel-dierkes.KeepingYouAwake.Launcher";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.abpai.KeepingYouAwake.Launcher";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = YES;
@@ -1129,7 +1133,7 @@
 				);
 				MTL_FAST_MATH = YES;
 				OTHER_CODE_SIGN_FLAGS = "$(inherited) --timestamp";
-				PRODUCT_BUNDLE_IDENTIFIER = "info.marcel-dierkes.KeepingYouAwake.Launcher";
+				PRODUCT_BUNDLE_IDENTIFIER = "com.abpai.KeepingYouAwake.Launcher";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SKIP_INSTALL = YES;
@@ -1140,7 +1144,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = "KeepingYouAwake/KeepingYouAwake-Direct.entitlements";
+				CODE_SIGN_ENTITLEMENTS = KeepingYouAwake/KeepingYouAwake.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
@@ -1149,7 +1153,6 @@
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
-					"KYA_APP_UPDATER_ENABLED=1",
 					"$(inherited)",
 				);
 				INFOPLIST_FILE = KeepingYouAwake/Info.plist;
@@ -1168,7 +1171,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CODE_SIGN_ENTITLEMENTS = "KeepingYouAwake/KeepingYouAwake-Direct.entitlements";
+				CODE_SIGN_ENTITLEMENTS = KeepingYouAwake/KeepingYouAwake.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				CODE_SIGN_STYLE = Automatic;
@@ -1177,7 +1180,6 @@
 				DEVELOPMENT_TEAM = 5KESHV9W85;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
-					"KYA_APP_UPDATER_ENABLED=1",
 					"$(inherited)",
 				);
 				INFOPLIST_FILE = KeepingYouAwake/Info.plist;
@@ -1233,17 +1235,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCRemoteSwiftPackageReference section */
-		DAEF160A277C67D800EA9478 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/sparkle-project/Sparkle";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 2.0.0;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		DA25062F27C2486D0052CCD8 /* KYADeviceInfo */ = {
@@ -1309,11 +1300,6 @@
 		DACF2FCC27C271BA00856FEC /* KYAApplicationEvents */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = KYAApplicationEvents;
-		};
-		DAEF160B277C67D800EA9478 /* Sparkle */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = DAEF160A277C67D800EA9478 /* XCRemoteSwiftPackageReference "Sparkle" */;
-			productName = Sparkle;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

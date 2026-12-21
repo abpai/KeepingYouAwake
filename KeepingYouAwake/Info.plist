@@ -15,7 +15,7 @@
 			<string>KeepingYouAwake</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>keepingyouawake</string>
+				<string>keepingyouawake-lid</string>
 			</array>
 		</dict>
 	</array>
@@ -25,11 +25,5 @@
 	<false/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
-	<key>SUEnableAutomaticChecks</key>
-	<true/>
-	<key>SUEnableInstallerLauncherService</key>
-	<true/>
-	<key>SUEnableDownloaderService</key>
-	<true/>
 </dict>
 </plist>

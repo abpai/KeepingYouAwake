@@ -47,7 +47,9 @@ NSTimeInterval const KYASleepWakeTimeIntervalIndefinite = 0;
 
 #pragma mark - Scheduling
 
-- (void)scheduleWithTimeInterval:(NSTimeInterval)timeInterval completion:(KYASleepWakeTimerCompletionBlock)completion
+- (void)scheduleWithTimeInterval:(NSTimeInterval)timeInterval
+               allowDisplaySleep:(BOOL)allowDisplaySleep
+                      completion:(KYASleepWakeTimerCompletionBlock)completion
 {
     os_log(self.log, "%{public}@ will activate with time interval %{public}@.", self, @(timeInterval));
     
@@ -70,7 +72,7 @@ NSTimeInterval const KYASleepWakeTimeIntervalIndefinite = 0;
     }
 
     // Spawn caffeinate
-    [self spawnCaffeinateTaskForTimeInterval:timeInterval];
+    [self spawnCaffeinateTaskForTimeInterval:timeInterval allowDisplaySleep:allowDisplaySleep];
 }
 
 - (void)invalidate
@@ -92,18 +94,10 @@ NSTimeInterval const KYASleepWakeTimeIntervalIndefinite = 0;
 
 #pragma mark - Caffeinate Task Handling
 
-- (void)spawnCaffeinateTaskForTimeInterval:(NSTimeInterval)timeInterval
+- (void)spawnCaffeinateTaskForTimeInterval:(NSTimeInterval)timeInterval allowDisplaySleep:(BOOL)allowDisplaySleep
 {
-    Auto defaults = NSUserDefaults.standardUserDefaults;
     Auto arguments = [NSMutableArray<NSString *> new];
-    if([defaults kya_shouldAllowDisplaySleep])
-    {
-        [arguments addObject:@"-i"];
-    }
-    else
-    {
-        [arguments addObject:@"-di"];
-    }
+    [arguments addObject:allowDisplaySleep ? @"-i" : @"-di"];
 
     if(timeInterval != KYASleepWakeTimeIntervalIndefinite)
     {
@@ -120,13 +114,17 @@ NSTimeInterval const KYASleepWakeTimeIntervalIndefinite = 0;
     // Termination Handler
     AutoWeak weakSelf = self;
     self.caffeinateTask.terminationHandler = ^(NSTask *task) {
-        [weakSelf terminateWithForce:NO];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            // A later click may already have replaced this task.
+            if(weakSelf.caffeinateTask == task) { [weakSelf terminateWithForce:NO]; }
+        });
     };
     [self didChangeValueForKey:@"scheduled"];
 }
 
 - (void)terminateCaffeinateTask
 {
+    if(!self.caffeinateTask) { return; }
     self.caffeinateTask.terminationHandler = nil;
     [self.caffeinateTask terminate];
 
@@ -141,22 +139,15 @@ NSTimeInterval const KYASleepWakeTimeIntervalIndefinite = 0;
     self.fireDate = nil;
     [self didChangeValueForKey:@"scheduled"];
 
-    if(self.completionBlock)
+    Auto completion = self.completionBlock;
+    self.completionBlock = nil;
+    Auto delegate = self.delegate;
+    if([delegate respondsToSelector:@selector(sleepWakeTimerDidDeactivate:)])
     {
-        AutoWeak weakSelf = self;
-        dispatch_async(dispatch_get_main_queue(), ^{
-            weakSelf.completionBlock(forcedTermination);
-        });
+        [delegate sleepWakeTimerDidDeactivate:self];
     }
-    
-    dispatch_async(dispatch_get_main_queue(), ^{
-        Auto delegate = self.delegate;
-        if([delegate respondsToSelector:@selector(sleepWakeTimerDidDeactivate:)])
-        {
-            [delegate sleepWakeTimerDidDeactivate:self];
-        }
-    });
-    
+    if(completion) { completion(forcedTermination); }
+
     os_log(self.log, "%{public}@ did deactivate.", self);
 }
 
