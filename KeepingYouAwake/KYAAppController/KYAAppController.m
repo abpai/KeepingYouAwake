@@ -178,7 +178,7 @@
         }
     };
     [self.sleepWakeTimer scheduleWithTimeInterval:timeInterval
-                               allowDisplaySleep:self.lidSession != nil || [defaults kya_shouldAllowDisplaySleep]
+                               allowDisplaySleep:[defaults kya_shouldAllowDisplaySleep]
                                       completion:timerCompletion];
 
     // Post activation notification
