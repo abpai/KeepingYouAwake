@@ -8,7 +8,9 @@ A personal fork of [KeepingYouAwake](https://github.com/newmarcel/KeepingYouAwak
 2. Quit any other closed-lid utilities. Open `build/Lid/Install.command` and approve the administrator prompt. This installs a system launch daemon for this user and the exact locally signed app build. Repeat after rebuilding.
 3. Open `build/Lid/KeepingYouAwake Lid.app`. Right-click the cup and select **Settings → Advanced → Keep Awake With Lid Closed**. Click the cup or pick a duration, including **Indefinitely**. Wait for the active icon before closing the lid.
 
-Only manual sessions request closed-lid operation. Automatic activation and the fork’s `keepingyouawake-lid` URL scheme use ordinary idle-sleep prevention. Closed-lid sessions allow the display to sleep even while open. The app does not unlock the Mac or answer permission prompts.
+Only manual sessions request closed-lid operation. Automatic activation and the fork’s `keepingyouawake-lid` URL scheme use ordinary idle-sleep prevention. With the lid open, the display stays awake unless you select **Allow the display to sleep** before starting the session. The app does not unlock the Mac or answer permission prompts.
+
+**Check display sleep.** With the lid open and closed-lid protection enabled, start a manual session. Run `pmset -g assertions` and find the app’s `caffeinate` process. It should hold both `PreventUserIdleDisplaySleep` and `PreventUserIdleSystemSleep`. Stop the session, select **Allow the display to sleep**, and start again. The new process should hold only `PreventUserIdleSystemSleep`.
 
 ## How it stops
 
